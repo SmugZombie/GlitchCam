@@ -1,0 +1,88 @@
+# GlitchCam
+
+A native macOS virtual camera. GlitchCam reads your real webcam, applies color filters, CRT, satellite static, digital glitches and simulated network lag, then sends the result to a camera named **GlitchCam**. Teams, Slack, Discord, Zoom, Meet and FaceTime all see GlitchCam as an ordinary camera.
+
+## How it works
+
+```
+FaceTime camera ─► GlitchCam.app ─(CoreMediaIO sink stream)─► GlitchCam camera extension ─► Teams / Slack / Discord
+                   delay line + Core Image effects            (system extension, sandboxed)
+```
+
+* `CameraExtension/`: CoreMediaIO camera extension. It publishes the "GlitchCam" device and has a *sink* stream that the app writes into and a *source* stream that video apps read at a steady 30 fps. When the app is not running, it shows an "Open the GlitchCam app" card.
+* `App/`: the SwiftUI app.
+  * `CameraPipeline.swift`: capture, delay line (up to 4 s), freezes, fps throttling
+  * `EffectsEngine.swift`: all of the visual effects
+  * `VirtualCameraSink.swift`: finds the GlitchCam device and enqueues frames into its sink stream
+  * `HotKeys.swift`: global hotkeys
+
+## First-time setup
+
+1. Open `/Applications/GlitchCam.app`. It has to run from /Applications, because macOS only loads system extensions from there.
+2. Allow **camera access** when macOS asks.
+3. Approve the extension: **System Settings › General › Login Items & Extensions › Camera Extensions** and turn on **GlitchCam Camera**.
+4. In Teams, Slack or Discord, pick **GlitchCam** as your camera. You may need to restart the chat app once so it picks up the new camera.
+
+Leave GlitchCam running: closing the window keeps it in the menu bar. If you quit it, the chat app shows the idle card.
+
+## Effects
+
+| Section | What it does |
+|---|---|
+| Color | Sepia, Black & White, Noir, Faded, Vintage, Instant, Green Phosphor, with a strength slider |
+| CRT | Scanlines, screen curvature with a rounded bezel and vignette, bloom, flicker and a rolling brightness band |
+| Static | Satellite/analog snow. Signal strength drifts around the *Signal quality* setting: weak signal brings dropouts to full static, colour loss, horizontal-hold wobble, a rolling picture and interference lines |
+| Glitch | Codec macroblocks (pixelated, stale, smeared, green/magenta), line tearing and RGB split, either in random bursts or all the time |
+| Network | Fixed or **random** latency: delay drifts between a min and a max, so the video stalls and then jumps ahead. Also frame-rate drops, random freezes and low-resolution "bandwidth" spells |
+
+Presets: Clean, Bad Wi‑Fi, Satellite Feed, Retro CRT, Broken Codec, Lost Signal.
+
+### Hotkeys (work while the chat app is in front)
+
+| Keys | Action |
+|---|---|
+| ⌃⌥⌘G | Glitch burst |
+| ⌃⌥⌘S | Signal loss (2 s of static) |
+| ⌃⌥⌘L | Lag spike (+2 s delay for 4 s) |
+| ⌃⌥⌘F | Freeze / unfreeze |
+| ⌃⌥⌘E | All effects on/off |
+
+Video delay is not applied to your microphone, so your lips go out of sync with your voice, just as on a real bad connection.
+
+## Rebuilding
+
+Requires Xcode, XcodeGen and the 2D6A77NN3X team signed in to Xcode.
+
+```bash
+xcodegen generate
+```
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project GlitchCam.xcodeproj -scheme GlitchCam -configuration Release -derivedDataPath build -allowProvisioningUpdates build
+```
+
+Then quit GlitchCam, replace `/Applications/GlitchCam.app` with `build/Build/Products/Release/GlitchCam.app`, and open it.
+
+**Changing the extension:** bump `CURRENT_PROJECT_VERSION` in `project.yml` (it becomes the bundle version). If the version doesn't change, the app keeps the extension that's already installed, so it doesn't drop the camera in a live call. Before installing a new extension version, close any app that's using the GlitchCam camera. macOS sometimes fails to start the new extension while the old one is still shutting down. When that happens, GlitchCam disappears from every app's camera list, and `systemextensionsctl list` shows the new version as enabled with no process running. To fix it, bump the version again and reinstall.
+
+App-only changes need no version bump and no re-approval.
+
+## Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| Chat app shows the grey "Open the GlitchCam app" card | The extension has received no frames from the app for 2 seconds. Check that GlitchCam is running and its status dot is green. |
+| Status says "Waiting for virtual camera…" | The extension isn't running or isn't approved. Run `systemextensionsctl list` and look for `com.omnilabs.glitchcam.camera … [activated enabled]`. |
+| GlitchCam is missing from the chat app's camera list | Restart the chat app. If it's still missing, see "Changing the extension" above. |
+| Wrong source camera | Pick it in GlitchCam's **Camera** menu. On first run, GlitchCam uses the first camera it finds. |
+
+Logs: `/usr/bin/log show --last 5m --predicate 'subsystem BEGINSWITH "com.omnilabs.glitchcam"'`. Use the full path, because zsh has a built-in command called `log`.
+
+### Implementation notes
+
+* Frames cross from the app to the extension over XPC. Core Image tags rendered pixel buffers with a `CGColorSpace` object, which can't be serialised, and the extension then rejects every frame (`CMIOExtensionSample initWithXPCDictionary: Err -19646`). `CameraPipeline.setSerializableColorAttachments` replaces it with plain string colour tags.
+* The app sets the CoreMediaIO hardware run loop to `NULL` at launch (`VirtualCameraSink.configureCoreMediaIO`). Without that, the process never notices the GlitchCam device appearing or being replaced.
+
+## Uninstalling
+
+In the app, choose **Extension › Uninstall**, then delete `/Applications/GlitchCam.app`.
