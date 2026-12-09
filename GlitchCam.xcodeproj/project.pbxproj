@@ -7,8 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0ECD4ED17FF91B295EB11A93 /* Drawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A97B7D986065A1E8130BBDA /* Drawing.swift */; };
 		1E62BCE1C806B58405548A14 /* ExtensionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21BC99BB09CC5A0301F9BEB6 /* ExtensionManager.swift */; };
 		20F66F8FD2EA091072AC8B3C /* VirtualCameraSink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0966B75F7E1AA64E18A399E /* VirtualCameraSink.swift */; };
+		41E179D61BB29F362F6CB2A8 /* OverlayPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D54E9063B3A1318122E96A26 /* OverlayPanels.swift */; };
 		59343CA3662EBDBD5C84416A /* HotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 724213795C8C3B3A59811092 /* HotKeys.swift */; };
 		68A5CB933F4A2A50BC202FF8 /* CameraProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47E6B2470E7C982E5EB89B66 /* CameraProvider.swift */; };
 		6AF6F66635B040A1BAD34234 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D39C5AA4D72728E7876E804 /* main.swift */; };
@@ -17,8 +19,12 @@
 		76FC6FAED1661BABC42B8E78 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0380BF778EBCC427433CA4F2 /* Settings.swift */; };
 		85D79F5B2051547A11552453 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02C6CAAD787632D403B601A5 /* AppModel.swift */; };
 		86258C64F6AA9748BED05693 /* GlitchCamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6AC110594FA482B4D891464 /* GlitchCamApp.swift */; };
+		BD733DF74A10F59BDAE9F8F4 /* AppModel+Overlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C9F0F6C5D8A5B0E8B94905C /* AppModel+Overlays.swift */; };
 		DABBF930355E398C26669649 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1FEEFB01D5EF438D88BC93B /* ContentView.swift */; };
+		DEBDFBBA802139F6D50D0E9C /* CompositionRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53DEA7D301AD76EDBFDAC483 /* CompositionRenderer.swift */; };
+		F69892F1B433A993492BDF94 /* OverlayEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B2F63456306E1C2A7FBD06A /* OverlayEditor.swift */; };
 		FA71C52BAECCFEBEB7BA74DD /* GlitchCamCamera.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = 7E9819AFACEADE6A857F59FD /* GlitchCamCamera.systemextension */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FD6110A1C6924C1C40334FDE /* Overlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18557DF29C8C7799A0E856A1 /* Overlays.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -49,18 +55,24 @@
 		02C6CAAD787632D403B601A5 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		0380BF778EBCC427433CA4F2 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		0509C922C5907F1F59300FC7 /* GlitchCam.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GlitchCam.entitlements; sourceTree = "<group>"; };
+		0A97B7D986065A1E8130BBDA /* Drawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drawing.swift; sourceTree = "<group>"; };
+		18557DF29C8C7799A0E856A1 /* Overlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overlays.swift; sourceTree = "<group>"; };
 		21BC99BB09CC5A0301F9BEB6 /* ExtensionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionManager.swift; sourceTree = "<group>"; };
 		2D39C5AA4D72728E7876E804 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		47E6B2470E7C982E5EB89B66 /* CameraProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraProvider.swift; sourceTree = "<group>"; };
+		53DEA7D301AD76EDBFDAC483 /* CompositionRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositionRenderer.swift; sourceTree = "<group>"; };
 		58AEAFF786D3849BDF755836 /* GlitchCam.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GlitchCam.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6C9F0F6C5D8A5B0E8B94905C /* AppModel+Overlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Overlays.swift"; sourceTree = "<group>"; };
 		724213795C8C3B3A59811092 /* HotKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeys.swift; sourceTree = "<group>"; };
 		7E9819AFACEADE6A857F59FD /* GlitchCamCamera.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = GlitchCamCamera.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
 		943E8EB695AC3CCC1CAC1F78 /* EffectsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffectsEngine.swift; sourceTree = "<group>"; };
 		94754F7D8A52408E90E137FA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		99D60B3FC55B821404D74B23 /* CameraExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CameraExtension.entitlements; sourceTree = "<group>"; };
+		9B2F63456306E1C2A7FBD06A /* OverlayEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayEditor.swift; sourceTree = "<group>"; };
 		9BD3BC81AC4D870ABA2FF6D2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B1083373E6B86CA39DA2CDB8 /* CameraPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPipeline.swift; sourceTree = "<group>"; };
 		C0966B75F7E1AA64E18A399E /* VirtualCameraSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualCameraSink.swift; sourceTree = "<group>"; };
+		D54E9063B3A1318122E96A26 /* OverlayPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayPanels.swift; sourceTree = "<group>"; };
 		E1FEEFB01D5EF438D88BC93B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E6AC110594FA482B4D891464 /* GlitchCamApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlitchCamApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -79,14 +91,20 @@
 			isa = PBXGroup;
 			children = (
 				02C6CAAD787632D403B601A5 /* AppModel.swift */,
+				6C9F0F6C5D8A5B0E8B94905C /* AppModel+Overlays.swift */,
 				B1083373E6B86CA39DA2CDB8 /* CameraPipeline.swift */,
+				53DEA7D301AD76EDBFDAC483 /* CompositionRenderer.swift */,
 				E1FEEFB01D5EF438D88BC93B /* ContentView.swift */,
+				0A97B7D986065A1E8130BBDA /* Drawing.swift */,
 				943E8EB695AC3CCC1CAC1F78 /* EffectsEngine.swift */,
 				21BC99BB09CC5A0301F9BEB6 /* ExtensionManager.swift */,
 				0509C922C5907F1F59300FC7 /* GlitchCam.entitlements */,
 				E6AC110594FA482B4D891464 /* GlitchCamApp.swift */,
 				724213795C8C3B3A59811092 /* HotKeys.swift */,
 				94754F7D8A52408E90E137FA /* Info.plist */,
+				9B2F63456306E1C2A7FBD06A /* OverlayEditor.swift */,
+				D54E9063B3A1318122E96A26 /* OverlayPanels.swift */,
+				18557DF29C8C7799A0E856A1 /* Overlays.swift */,
 				0380BF778EBCC427433CA4F2 /* Settings.swift */,
 				C0966B75F7E1AA64E18A399E /* VirtualCameraSink.swift */,
 			);
@@ -196,13 +214,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD733DF74A10F59BDAE9F8F4 /* AppModel+Overlays.swift in Sources */,
 				85D79F5B2051547A11552453 /* AppModel.swift in Sources */,
 				6D701401E3539B5A9757E892 /* CameraPipeline.swift in Sources */,
+				DEBDFBBA802139F6D50D0E9C /* CompositionRenderer.swift in Sources */,
 				DABBF930355E398C26669649 /* ContentView.swift in Sources */,
+				0ECD4ED17FF91B295EB11A93 /* Drawing.swift in Sources */,
 				740DFC611891824E69899753 /* EffectsEngine.swift in Sources */,
 				1E62BCE1C806B58405548A14 /* ExtensionManager.swift in Sources */,
 				86258C64F6AA9748BED05693 /* GlitchCamApp.swift in Sources */,
 				59343CA3662EBDBD5C84416A /* HotKeys.swift in Sources */,
+				F69892F1B433A993492BDF94 /* OverlayEditor.swift in Sources */,
+				41E179D61BB29F362F6CB2A8 /* OverlayPanels.swift in Sources */,
+				FD6110A1C6924C1C40334FDE /* Overlays.swift in Sources */,
 				76FC6FAED1661BABC42B8E78 /* Settings.swift in Sources */,
 				20F66F8FD2EA091072AC8B3C /* VirtualCameraSink.swift in Sources */,
 			);

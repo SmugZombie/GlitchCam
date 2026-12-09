@@ -17,9 +17,25 @@ final class AppModel: ObservableObject {
             settings.save()
         }
     }
+    @Published var document: OverlayDocument {
+        didSet {
+            guard document != oldValue else { return }
+            if document.scene.active != oldValue.scene.active, document.scene.glitchOnSwitch, !settings.bypass {
+                shared.triggerGlitchBurst(seconds: 0.35)
+            }
+            shared.document = document
+            scheduleDocumentSave()
+        }
+    }
+    @Published var selectedOverlayID: UUID?
+    private var documentSaveWork: DispatchWorkItem?
+    func documentSaveWorkCancel() { documentSaveWork?.cancel() }
+    func setDocumentSaveWork(_ work: DispatchWorkItem) { documentSaveWork = work }
+
     @Published var extensionStatus = "Checking camera extension…"
     @Published var sinkConnected = false
     @Published var cameraDenied = false
+    @Published var cameraStalled = false
     @Published var cameras: [AVCaptureDevice] = []
     @Published var frozen = false
     @Published var selectedCameraID: String? = UserDefaults.standard.string(forKey: "GlitchCam.camera") {
@@ -31,6 +47,7 @@ final class AppModel: ObservableObject {
 
     init() {
         settings = shared.settings
+        document = shared.document
         previewLayer.videoGravity = .resizeAspect
         previewLayer.backgroundColor = NSColor.black.cgColor
     }
@@ -50,6 +67,9 @@ final class AppModel: ObservableObject {
             let renderer = layer.sampleBufferRenderer
             if renderer.status == .failed { renderer.flush() }
             renderer.enqueue(sample)
+        }
+        pipeline.onCameraStallChange = { [weak self] stalled in
+            Task { @MainActor in self?.cameraStalled = stalled }
         }
         pipeline.onSinkConnectionChange = { [weak self] connected in
             Task { @MainActor in self?.sinkConnected = connected }
@@ -91,6 +111,10 @@ final class AppModel: ObservableObject {
         hk.register(keyCode: kVK_ANSI_L) { [weak self] in self?.lagSpike() }
         hk.register(keyCode: kVK_ANSI_F) { [weak self] in self?.toggleFreeze() }
         hk.register(keyCode: kVK_ANSI_E) { [weak self] in self?.toggleBypass() }
+        hk.register(keyCode: kVK_ANSI_R) { [weak self] in self?.toggleScene(.reconnecting) }
+        hk.register(keyCode: kVK_ANSI_O) { [weak self] in self?.toggleScene(.offAir) }
+        hk.register(keyCode: kVK_ANSI_B) { [weak self] in self?.toggleScene(.standBy) }
+        hk.register(keyCode: kVK_ANSI_N) { [weak self] in self?.setScene(.none) }
     }
 
     // MARK: Presets

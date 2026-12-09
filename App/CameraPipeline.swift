@@ -26,6 +26,13 @@ final class CameraPipeline: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
     private struct DelayedFrame { let time: TimeInterval; let buffer: CVPixelBuffer }
     private var delayQueue: [DelayedFrame] = []
     private var lastOutput: CVPixelBuffer?
+    private var lastCamera: CVPixelBuffer?
+    private var lastCameraFrameTime = ProcessInfo.processInfo.systemUptime
+    private var cameraStalled = false
+    private var watchdog: DispatchSourceTimer?
+    /// Called on the video queue when the camera stops (true) or resumes (false) delivering frames.
+    var onCameraStallChange: ((Bool) -> Void)?
+    private let compositor = CompositionRenderer(width: CameraPipeline.width, height: CameraPipeline.height)
     private var lastEmit: TimeInterval = 0
     private var lastTick: TimeInterval = 0
     private var wasConnected = false
@@ -36,6 +43,7 @@ final class CameraPipeline: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
         super.init()
         delayPool = Self.makePool()
         outputPool = Self.makePool()
+        startWatchdog()
     }
 
     private static func makePool() -> CVPixelBufferPool? {
@@ -103,6 +111,30 @@ final class CameraPipeline: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         guard let cameraBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        lastCameraFrameTime = ProcessInfo.processInfo.systemUptime
+        process(cameraBuffer: cameraBuffer)
+    }
+
+    /// Keeps the output alive when the camera delivers nothing (unplugged, asleep, in use):
+    /// scenes and overlays still render, and the UI learns that the camera has stalled.
+    private func startWatchdog() {
+        let timer = DispatchSource.makeTimerSource(queue: videoQueue)
+        timer.schedule(deadline: .now() + 1, repeating: 1.0 / 30)
+        timer.setEventHandler { [weak self] in
+            guard let self else { return }
+            let idle = ProcessInfo.processInfo.systemUptime - self.lastCameraFrameTime
+            if idle > 0.3 { self.process(cameraBuffer: nil) }
+            let stalled = idle > 3
+            if stalled != self.cameraStalled {
+                self.cameraStalled = stalled
+                self.onCameraStallChange?(stalled)
+            }
+        }
+        timer.resume()
+        watchdog = timer
+    }
+
+    private func process(cameraBuffer: CVPixelBuffer?) {
         let now = ProcessInfo.processInfo.systemUptime
         let dt = lastTick == 0 ? 1.0 / 30 : min(0.25, now - lastTick)
         lastTick = now
@@ -118,7 +150,7 @@ final class CameraPipeline: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
         let rect = CGRect(x: 0, y: 0, width: Self.width, height: Self.height)
 
         // 1. Scale the camera frame to 1280x720 (aspect fill) and push it into the delay line.
-        if let delayPool, let buffer = makeBuffer(from: delayPool) {
+        if let cameraBuffer, let delayPool, let buffer = makeBuffer(from: delayPool) {
             let src = CIImage(cvPixelBuffer: cameraBuffer)
             let scale = max(rect.width / src.extent.width, rect.height / src.extent.height)
             let scaled = src.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
@@ -139,29 +171,37 @@ final class CameraPipeline: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
             delayQueue.removeFirst(idx + 1)
         }
 
-        // 3. Frame-rate throttling and freezes hold the previous output.
+        // 3. Scenes and overlays. "Effects off" (bypass) means a clean camera: no scenes or overlays either.
+        let doc = settings.bypass ? OverlayDocument() : shared.document
+        let sceneActive = doc.scene.active != .none
+        if let candidate { lastCamera = candidate }
+
+        // 4. Frame-rate throttling and freezes hold the previous output (scenes keep animating).
         var hold = false
-        if !settings.bypass {
+        if !settings.bypass && !sceneActive {
             if settings.fps < 30, now - lastEmit < 1.0 / Double(settings.fps) - 0.004 { hold = true }
             if engine.shouldFreeze(settings: settings, triggers: triggers, now: now, dt: dt) { hold = true }
         }
 
-        if let candidate, !hold || lastOutput == nil, let outputPool, let out = makeBuffer(from: outputPool) {
-            let image = CIImage(cvPixelBuffer: candidate)
-            let processed: CIImage
-            if settings.bypass {
-                processed = image
-            } else {
+        let source = candidate ?? (sceneActive ? lastCamera : nil)
+        if source != nil || sceneActive, !hold || lastOutput == nil, let outputPool, let out = makeBuffer(from: outputPool) {
+            let camera = source.map { CIImage(cvPixelBuffer: $0) }
+            var image = compositor.sceneImage(doc.scene, camera: camera, now: now)
+                ?? camera
+                ?? CIImage(color: .black).cropped(to: rect)
+            image = compositor.composite(doc.overlays, over: image, affectedByEffects: true)
+            if !settings.bypass {
                 let previous = lastOutput.map { CIImage(cvPixelBuffer: $0) }
-                processed = engine.process(image, previous: previous, settings: settings, triggers: triggers, now: now, dt: dt)
+                image = engine.process(image, previous: previous, settings: settings, triggers: triggers, now: now, dt: dt)
             }
-            ciContext.render(processed, to: out, bounds: rect, colorSpace: colorSpace)
+            image = compositor.composite(doc.overlays, over: image, affectedByEffects: false)
+            ciContext.render(image, to: out, bounds: rect, colorSpace: colorSpace)
             Self.setSerializableColorAttachments(out)
             lastOutput = out
             lastEmit = now
         }
 
-        // 4. Always send the current output so the virtual camera stays live (repeats look like a freeze).
+        // 5. Always send the current output so the virtual camera stays live (repeats look like a freeze).
         guard let frame = lastOutput else { return }
         if let sample = makeSampleBuffer(frame, displayImmediately: false) { sink.enqueue(sample) }
         if let onFrame, let preview = makeSampleBuffer(frame, displayImmediately: true) { onFrame(preview) }

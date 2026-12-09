@@ -103,6 +103,14 @@ final class SharedState {
         set { lock.lock(); _settings = newValue; lock.unlock() }
     }
 
+    private var _document = OverlayDocument.load()
+
+    /// Overlays and the active scene.
+    var document: OverlayDocument {
+        get { lock.lock(); defer { lock.unlock() }; return _document }
+        set { lock.lock(); _document = newValue; lock.unlock() }
+    }
+
     struct Triggers {
         var glitchBurstUntil: TimeInterval
         var signalLossUntil: TimeInterval

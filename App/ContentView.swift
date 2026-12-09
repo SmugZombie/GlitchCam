@@ -1,22 +1,30 @@
 import AVFoundation
 import SwiftUI
 
+enum SidePanel: String, CaseIterable, Identifiable {
+    case effects = "Effects", overlays = "Overlays", scenes = "Scenes"
+    var id: String { rawValue }
+}
+
 struct ContentView: View {
     @EnvironmentObject var model: AppModel
+    @State private var panel: SidePanel = .effects
 
     var body: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
                 PreviewView(layer: model.previewLayer)
+                    .overlay { OverlayEditor() }
                     .aspectRatio(16.0 / 9.0, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     .overlay(alignment: .topLeading) {
-                        Text(model.settings.bypass ? "EFFECTS OFF" : "LIVE OUTPUT")
+                        Text(model.settings.bypass ? "EFFECTS OFF" : (model.document.scene.active == .none ? "LIVE OUTPUT" : "SCENE: \(model.document.scene.active.label.uppercased())"))
                             .font(.caption.bold())
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(model.settings.bypass ? Color.gray : Color.red, in: Capsule())
                             .foregroundStyle(.white)
                             .padding(10)
+                            .allowsHitTesting(false)
                     }
 
                 StatusRows()
@@ -30,9 +38,12 @@ struct ContentView: View {
                     Spacer()
                     Toggle("Effects", isOn: Binding(get: { !model.settings.bypass },
                                                     set: { model.settings.bypass = !$0 }))
-                        .toggleStyle(.switch).help("⌃⌥⌘E")
+                        .toggleStyle(.switch).help("⌃⌥⌘E. Off = clean camera: no effects, overlays or scenes.")
                 }
-                Text("Hotkeys work from any app: ⌃⌥⌘ + G glitch · S signal loss · L lag spike · F freeze · E effects on/off")
+                Text("Scenes").font(.headline)
+                SceneButtons(columns: 4)
+
+                Text("Hotkeys work from any app: ⌃⌥⌘ + G glitch · S signal loss · L lag spike · F freeze · E effects on/off · R reconnecting · O off air · B stand by · N back to live")
                     .font(.caption).foregroundStyle(.secondary)
 
                 Text("Presets").font(.headline)
@@ -48,8 +59,20 @@ struct ContentView: View {
 
             Divider()
 
-            ControlsForm()
-                .frame(width: 400)
+            VStack(spacing: 0) {
+                Picker("", selection: $panel) {
+                    ForEach(SidePanel.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .padding(12)
+                switch panel {
+                case .effects: ControlsForm()
+                case .overlays: OverlaysPanel()
+                case .scenes: ScenesPanel()
+                }
+            }
+            .frame(width: 420)
         }
     }
 }
@@ -62,12 +85,19 @@ struct StatusRows: View {
             HStack {
                 Picker("Camera", selection: $model.selectedCameraID) {
                     Text("Default").tag(String?.none)
+                    if let id = model.selectedCameraID, !model.cameras.contains(where: { $0.uniqueID == id }) {
+                        Text("Unavailable camera").tag(Optional(id))
+                    }
                     ForEach(model.cameras, id: \.uniqueID) { cam in
                         Text(cam.localizedName).tag(Optional(cam.uniqueID))
                     }
                 }
                 .frame(maxWidth: 360)
                 Button { model.refreshCameras() } label: { Image(systemName: "arrow.clockwise") }
+            }
+            if model.cameraStalled && !model.cameraDenied {
+                Label("No video from the selected camera. Is it connected, awake and not in use by another app? Pick another camera above. Scenes still work.",
+                      systemImage: "video.slash").foregroundStyle(.orange)
             }
             if model.cameraDenied {
                 Label("Camera access denied: allow GlitchCam in System Settings › Privacy & Security › Camera",

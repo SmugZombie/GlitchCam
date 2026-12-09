@@ -14,6 +14,7 @@ FaceTime camera ─► GlitchCam.app ─(CoreMediaIO sink stream)─► GlitchCa
   * `CameraPipeline.swift`: capture, delay line (up to 4 s), freezes, fps throttling
   * `EffectsEngine.swift`: all of the visual effects
   * `VirtualCameraSink.swift`: finds the GlitchCam device and enqueues frames into its sink stream
+  * `CompositionRenderer.swift`: scenes and overlay compositing; `OverlayEditor.swift`: drag/resize on the preview
   * `HotKeys.swift`: global hotkeys
 
 ## First-time setup
@@ -37,6 +38,36 @@ Leave GlitchCam running: closing the window keeps it in the menu bar. If you qui
 
 Presets: Clean, Bad Wi‑Fi, Satellite Feed, Retro CRT, Broken Codec, Lost Signal.
 
+## Overlays
+
+The **Overlays** tab adds layers on top of the video:
+
+* **Image:** any PNG, JPEG, HEIC and so on. PNGs with transparency work best for logos. The file is copied into `~/Library/Application Support/GlitchCam/Images`, so the overlay still works if you move or delete the original.
+* **Text:** any font style, colour and background, including a translucent background.
+* **Lower Third:** a name/title bar, drawn above the effects so it stays readable.
+
+Click a layer on the preview to select it, drag it to move it, and pull its corners to resize freely. Hold **Shift**, or turn on *Lock aspect ratio*, to keep its proportions. Each layer also has:
+
+* opacity
+* show/hide
+* forward/backward ordering
+* *Effects apply to this layer*: when on, glitches, CRT and static distort the layer along with the camera; when off, it's drawn cleanly on top.
+
+## Scenes
+
+Scenes replace the camera picture until you switch back to **Live Camera**:
+
+| Scene | Look |
+|---|---|
+| Reconnecting… | Your last frame, frozen and blurred, with a spinner and "Reconnecting…" text |
+| Off Air | SMPTE colour bars with an optional caption |
+| Please Stand By | Classic technical-difficulties card |
+| No Signal | VCR blue screen |
+| Custom Image | Any image, fill or fit |
+| Custom Text | Your text on a solid colour |
+
+Every scene's text is editable in the **Scenes** tab. Scenes cut in instantly (latency doesn't apply) and can trigger a short glitch on each switch. They still pass through colour, CRT, static and glitch effects, so Off Air on a CRT looks right. Overlays stay on top. Scenes keep running even if the camera stops sending video.
+
 ### Hotkeys (work while the chat app is in front)
 
 | Keys | Action |
@@ -45,7 +76,11 @@ Presets: Clean, Bad Wi‑Fi, Satellite Feed, Retro CRT, Broken Codec, Lost Signa
 | ⌃⌥⌘S | Signal loss (2 s of static) |
 | ⌃⌥⌘L | Lag spike (+2 s delay for 4 s) |
 | ⌃⌥⌘F | Freeze / unfreeze |
-| ⌃⌥⌘E | All effects on/off |
+| ⌃⌥⌘E | Effects on/off. Off = clean camera: no effects, overlays or scenes |
+| ⌃⌥⌘R | Reconnecting… scene on/off |
+| ⌃⌥⌘O | Off Air scene on/off |
+| ⌃⌥⌘B | Please Stand By scene on/off |
+| ⌃⌥⌘N | Back to live camera |
 
 Video delay is not applied to your microphone, so your lips go out of sync with your voice, just as on a real bad connection.
 
@@ -74,6 +109,7 @@ App-only changes need no version bump and no re-approval.
 | Chat app shows the grey "Open the GlitchCam app" card | The extension has received no frames from the app for 2 seconds. Check that GlitchCam is running and its status dot is green. |
 | Status says "Waiting for virtual camera…" | The extension isn't running or isn't approved. Run `systemextensionsctl list` and look for `com.omnilabs.glitchcam.camera … [activated enabled]`. |
 | GlitchCam is missing from the chat app's camera list | Restart the chat app. If it's still missing, see "Changing the extension" above. |
+| Orange "No video from the selected camera" warning | The chosen camera is disconnected, asleep (an iPhone used as a camera) or in use by another app. Pick another camera. |
 | Wrong source camera | Pick it in GlitchCam's **Camera** menu. On first run, GlitchCam uses the first camera it finds. |
 
 Logs: `/usr/bin/log show --last 5m --predicate 'subsystem BEGINSWITH "com.omnilabs.glitchcam"'`. Use the full path, because zsh has a built-in command called `log`.

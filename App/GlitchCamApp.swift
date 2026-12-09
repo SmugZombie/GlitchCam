@@ -18,7 +18,7 @@ struct GlitchCamApp: App {
         Window("GlitchCam", id: "main") {
             ContentView()
                 .environmentObject(model)
-                .frame(minWidth: 980, minHeight: 640)
+                .frame(minWidth: 1020, minHeight: 700)
                 .task { model.start() }
         }
         .defaultSize(width: 1180, height: 760)
@@ -41,6 +41,13 @@ struct MenuBarContent: View {
         Button("Lag Spike  (⌃⌥⌘L)") { model.lagSpike() }
         Button(model.frozen ? "Unfreeze  (⌃⌥⌘F)" : "Freeze  (⌃⌥⌘F)") { model.toggleFreeze() }
         Divider()
+        Menu("Scenes") {
+            ForEach(SceneKind.allCases) { kind in
+                Button((model.document.scene.active == kind ? "✓ " : "") + kind.label + (kind.hotkey.map { "  (\($0))" } ?? "")) {
+                    kind == .none ? model.setScene(.none) : model.toggleScene(kind)
+                }
+            }
+        }
         Menu("Presets") {
             ForEach(AppModel.Preset.allCases) { p in Button(p.rawValue) { model.apply(p) } }
         }
