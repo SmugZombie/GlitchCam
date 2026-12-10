@@ -19,6 +19,7 @@
 		76FC6FAED1661BABC42B8E78 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0380BF778EBCC427433CA4F2 /* Settings.swift */; };
 		85D79F5B2051547A11552453 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02C6CAAD787632D403B601A5 /* AppModel.swift */; };
 		86258C64F6AA9748BED05693 /* GlitchCamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6AC110594FA482B4D891464 /* GlitchCamApp.swift */; };
+		9B17554BCD2905637B388E79 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8E1A6129BFA163D30C95985C /* Assets.xcassets */; };
 		BD733DF74A10F59BDAE9F8F4 /* AppModel+Overlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C9F0F6C5D8A5B0E8B94905C /* AppModel+Overlays.swift */; };
 		DABBF930355E398C26669649 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1FEEFB01D5EF438D88BC93B /* ContentView.swift */; };
 		DEBDFBBA802139F6D50D0E9C /* CompositionRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53DEA7D301AD76EDBFDAC483 /* CompositionRenderer.swift */; };
@@ -65,6 +66,7 @@
 		6C9F0F6C5D8A5B0E8B94905C /* AppModel+Overlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Overlays.swift"; sourceTree = "<group>"; };
 		724213795C8C3B3A59811092 /* HotKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeys.swift; sourceTree = "<group>"; };
 		7E9819AFACEADE6A857F59FD /* GlitchCamCamera.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = GlitchCamCamera.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E1A6129BFA163D30C95985C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		943E8EB695AC3CCC1CAC1F78 /* EffectsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffectsEngine.swift; sourceTree = "<group>"; };
 		94754F7D8A52408E90E137FA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		99D60B3FC55B821404D74B23 /* CameraExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CameraExtension.entitlements; sourceTree = "<group>"; };
@@ -92,6 +94,7 @@
 			children = (
 				02C6CAAD787632D403B601A5 /* AppModel.swift */,
 				6C9F0F6C5D8A5B0E8B94905C /* AppModel+Overlays.swift */,
+				8E1A6129BFA163D30C95985C /* Assets.xcassets */,
 				B1083373E6B86CA39DA2CDB8 /* CameraPipeline.swift */,
 				53DEA7D301AD76EDBFDAC483 /* CompositionRenderer.swift */,
 				E1FEEFB01D5EF438D88BC93B /* ContentView.swift */,
@@ -139,6 +142,7 @@
 			buildConfigurationList = 029AC73A9F1D137370BC79E0 /* Build configuration list for PBXNativeTarget "GlitchCam" */;
 			buildPhases = (
 				30ACD033DBE19B0B0C5D6531 /* Sources */,
+				6EC48073F3F4D10D0B2A0AC1 /* Resources */,
 				530F681525FB7A399BBAB954 /* Embed System Extensions */,
 			);
 			buildRules = (
@@ -208,6 +212,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6EC48073F3F4D10D0B2A0AC1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9B17554BCD2905637B388E79 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		30ACD033DBE19B0B0C5D6531 /* Sources */ = {

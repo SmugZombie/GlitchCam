@@ -16,6 +16,7 @@ FaceTime camera ─► GlitchCam.app ─(CoreMediaIO sink stream)─► GlitchCa
   * `VirtualCameraSink.swift`: finds the GlitchCam device and enqueues frames into its sink stream
   * `CompositionRenderer.swift`: scenes and overlay compositing; `OverlayEditor.swift`: drag/resize on the preview
   * `HotKeys.swift`: global hotkeys
+  * `tools/make-icon.swift`: draws the app icon; run `swift tools/make-icon.swift App/Assets.xcassets` to regenerate it
 
 ## First-time setup
 
