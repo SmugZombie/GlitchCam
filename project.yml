@@ -38,8 +38,8 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # App version. The camera extension keeps the project-level versions so it is
         # only replaced (and re-approved) when its own code changes.
-        MARKETING_VERSION: "1.1.0"
-        CURRENT_PROJECT_VERSION: "6"
+        MARKETING_VERSION: "1.2.0"
+        CURRENT_PROJECT_VERSION: "7"
     dependencies:
       - target: GlitchCamCamera
         embed: true
