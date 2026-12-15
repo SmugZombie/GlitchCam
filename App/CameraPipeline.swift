@@ -33,6 +33,13 @@ final class CameraPipeline: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
     /// Called on the video queue when the camera stops (true) or resumes (false) delivering frames.
     var onCameraStallChange: ((Bool) -> Void)?
     private let compositor = CompositionRenderer(width: CameraPipeline.width, height: CameraPipeline.height)
+    private let bouncer = BouncingLogo(width: CameraPipeline.width, height: CameraPipeline.height)
+    private var bouncerWasOn = false
+    /// Called on the video queue when the bouncing logo hits a corner.
+    var onCornerHit: (() -> Void)? {
+        get { bouncer.onCornerHit }
+        set { bouncer.onCornerHit = newValue }
+    }
     private var lastEmit: TimeInterval = 0
     private var lastTick: TimeInterval = 0
     private var wasConnected = false
@@ -174,25 +181,42 @@ final class CameraPipeline: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
         // 3. Scenes and overlays. "Effects off" (bypass) means a clean camera: no scenes or overlays either.
         let doc = settings.bypass ? OverlayDocument() : shared.document
         let sceneActive = doc.scene.active != .none
+        let bounce = doc.bounce
+        if bounce.enabled != bouncerWasOn {
+            bouncerWasOn = bounce.enabled
+            if !bounce.enabled { bouncer.reset() }
+        }
+        // A dark-screen bouncing logo animates on its own, like a scene.
+        let animated = sceneActive || (bounce.enabled && bounce.background == .dark)
         if let candidate { lastCamera = candidate }
 
         // 4. Frame-rate throttling and freezes hold the previous output (scenes keep animating).
         var hold = false
-        if !settings.bypass && !sceneActive {
+        if !settings.bypass && !animated {
             if settings.fps < 30, now - lastEmit < 1.0 / Double(settings.fps) - 0.004 { hold = true }
             if engine.shouldFreeze(settings: settings, triggers: triggers, now: now, dt: dt) { hold = true }
         }
 
-        let source = candidate ?? (sceneActive ? lastCamera : nil)
-        if source != nil || sceneActive, !hold || lastOutput == nil, let outputPool, let out = makeBuffer(from: outputPool) {
+        let source = candidate ?? (animated ? lastCamera : nil)
+        if source != nil || animated, !hold || lastOutput == nil, let outputPool, let out = makeBuffer(from: outputPool) {
             let camera = source.map { CIImage(cvPixelBuffer: $0) }
+            let darkScreen = bounce.enabled && bounce.background == .dark
+                ? CIImage(color: CIColor(red: 0.015, green: 0.015, blue: 0.025)).cropped(to: rect) : nil
             var image = compositor.sceneImage(doc.scene, camera: camera, now: now)
+                ?? darkScreen
                 ?? camera
                 ?? CIImage(color: .black).cropped(to: rect)
+            let shotToken = shared.cornerShotToken
+            if bounce.enabled && bounce.affectedByEffects {
+                image = bouncer.render(bounce, over: image, now: now, shotToken: shotToken)
+            }
             image = compositor.composite(doc.overlays, over: image, affectedByEffects: true)
             if !settings.bypass {
                 let previous = lastOutput.map { CIImage(cvPixelBuffer: $0) }
                 image = engine.process(image, previous: previous, settings: settings, triggers: triggers, now: now, dt: dt)
+            }
+            if bounce.enabled && !bounce.affectedByEffects {
+                image = bouncer.render(bounce, over: image, now: now, shotToken: shotToken)
             }
             image = compositor.composite(doc.overlays, over: image, affectedByEffects: false)
             ciContext.render(image, to: out, bounds: rect, colorSpace: colorSpace)

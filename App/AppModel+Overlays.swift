@@ -27,6 +27,29 @@ extension AppModel {
         if let old { deleteImageIfUnused(old) }
     }
 
+    // MARK: Bouncing logo
+
+    func toggleBounce() { document.bounce.enabled.toggle() }
+
+    /// Lines the logo up to hit the corner it is heading for in about a second.
+    func hitCornerNow() {
+        if !document.bounce.enabled { document.bounce.enabled = true }
+        shared.requestCornerShot()
+    }
+
+    func chooseBounceLogo() {
+        guard let picked = ImageLibrary.pickAndImport() else { return }
+        let old = document.bounce.logoFile
+        document.bounce.logoFile = picked.file
+        if let old { deleteImageIfUnused(old) }
+    }
+
+    func useBuiltInBounceLogo() {
+        guard let old = document.bounce.logoFile else { return }
+        document.bounce.logoFile = nil
+        deleteImageIfUnused(old)
+    }
+
     // MARK: Overlays
 
     var selectedOverlay: Binding<Overlay>? {
@@ -113,6 +136,7 @@ extension AppModel {
 
     private func deleteImageIfUnused(_ file: String) {
         let used = document.overlays.contains { $0.imageFile == file } || document.scene.customImageFile == file
+            || document.bounce.logoFile == file
         if !used { ImageLibrary.delete(file: file) }
     }
 }

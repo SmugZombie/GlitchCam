@@ -153,9 +153,49 @@ struct SceneSettings: Codable, Equatable {
     var customBackground = RGBA(r: 0.1, g: 0.1, b: 0.14, a: 1)
 }
 
+// MARK: - Bouncing logo
+
+enum BounceBackground: String, Codable, CaseIterable, Identifiable {
+    case overCamera, dark
+    var id: Self { self }
+    var label: String { self == .overCamera ? "Over camera" : "Dark screen" }
+}
+
+enum BounceColorMode: String, Codable, CaseIterable, Identifiable {
+    case rainbow, onBounce, original
+    var id: Self { self }
+    var label: String {
+        switch self {
+        case .rainbow: return "Rainbow"
+        case .onBounce: return "New color each bounce"
+        case .original: return "Original colors"
+        }
+    }
+}
+
+/// The DVD-player-style bouncing logo.
+struct BounceSettings: Codable, Equatable {
+    var enabled = false
+    var background: BounceBackground = .overCamera
+    /// Custom logo in the image library; nil uses the built-in DVD logo.
+    var logoFile: String?
+    /// Logo width as a fraction of the frame width.
+    var size = 0.22
+    /// 0...1, mapped to pixels per second.
+    var speed = 0.35
+    var colorMode: BounceColorMode = .rainbow
+    /// Seconds for one trip around the color wheel.
+    var rainbowCycle = 6.0
+    var celebrate = true
+    var affectedByEffects = true
+
+    var pixelsPerSecond: Double { 60 + speed * 420 }
+}
+
 struct OverlayDocument: Codable, Equatable {
     var overlays: [Overlay] = []
     var scene = SceneSettings()
+    var bounce = BounceSettings()
 
     private static let key = "GlitchCam.Overlays.v1"
 
@@ -226,5 +266,42 @@ enum ImageLibrary {
 
     static func delete(file: String) {
         try? FileManager.default.removeItem(at: url(for: file))
+    }
+}
+
+
+// MARK: - Tolerant decoding
+// Settings saved by older versions lack newer keys; missing keys fall back to defaults
+// instead of failing (which would wipe the user's overlays).
+
+private extension KeyedDecodingContainer {
+    func value<T: Decodable>(_ key: Key, or fallback: T) -> T {
+        ((try? decodeIfPresent(T.self, forKey: key)) ?? nil) ?? fallback
+    }
+}
+
+extension OverlayDocument {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        overlays = c.value(.overlays, or: overlays)
+        scene = c.value(.scene, or: scene)
+        bounce = c.value(.bounce, or: bounce)
+    }
+}
+
+extension BounceSettings {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        enabled = c.value(.enabled, or: enabled)
+        background = c.value(.background, or: background)
+        logoFile = c.value(.logoFile, or: logoFile)
+        size = c.value(.size, or: size)
+        speed = c.value(.speed, or: speed)
+        colorMode = c.value(.colorMode, or: colorMode)
+        rainbowCycle = c.value(.rainbowCycle, or: rainbowCycle)
+        celebrate = c.value(.celebrate, or: celebrate)
+        affectedByEffects = c.value(.affectedByEffects, or: affectedByEffects)
     }
 }

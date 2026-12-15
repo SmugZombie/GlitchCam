@@ -138,6 +138,11 @@ final class SharedState {
         lock.lock(); _lagSpikeUntil = now + seconds; lock.unlock()
     }
 
+    private var _cornerShotToken = 0
+    /// Bumped to ask the bouncing logo to line up a corner hit.
+    var cornerShotToken: Int { lock.lock(); defer { lock.unlock() }; return _cornerShotToken }
+    func requestCornerShot() { lock.lock(); _cornerShotToken += 1; lock.unlock() }
+
     @discardableResult
     func toggleFreeze() -> Bool {
         lock.lock(); defer { lock.unlock() }

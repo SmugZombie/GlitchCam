@@ -2,7 +2,7 @@ import AVFoundation
 import SwiftUI
 
 enum SidePanel: String, CaseIterable, Identifiable {
-    case effects = "Effects", overlays = "Overlays", scenes = "Scenes"
+    case effects = "Effects", overlays = "Overlays", scenes = "Scenes", bounce = "Bounce"
     var id: String { rawValue }
 }
 
@@ -43,7 +43,7 @@ struct ContentView: View {
                 Text("Scenes").font(.headline)
                 SceneButtons(columns: 4)
 
-                Text("Hotkeys work from any app: ⌃⌥⌘ + G glitch · S signal loss · L lag spike · F freeze · E effects on/off · R reconnecting · O off air · B stand by · N back to live")
+                Text("Hotkeys work from any app: ⌃⌥⌘ + G glitch · S signal loss · L lag spike · F freeze · E effects on/off · R reconnecting · O off air · B stand by · N back to live · D bouncing logo")
                     .font(.caption).foregroundStyle(.secondary)
 
                 Text("Presets").font(.headline)
@@ -70,6 +70,7 @@ struct ContentView: View {
                 case .effects: ControlsForm()
                 case .overlays: OverlaysPanel()
                 case .scenes: ScenesPanel()
+                case .bounce: BouncePanel()
                 }
             }
             .frame(width: 420)

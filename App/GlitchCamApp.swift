@@ -48,6 +48,8 @@ struct MenuBarContent: View {
                 }
             }
         }
+        Button((model.document.bounce.enabled ? "✓ " : "") + "Bouncing Logo  (⌃⌥⌘D)") { model.toggleBounce() }
+        Button("Hit a Corner") { model.hitCornerNow() }
         Menu("Presets") {
             ForEach(AppModel.Preset.allCases) { p in Button(p.rawValue) { model.apply(p) } }
         }

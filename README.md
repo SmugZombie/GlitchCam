@@ -54,6 +54,16 @@ Click a layer on the preview to select it, drag it to move it, and pull its corn
 * forward/backward ordering
 * *Effects apply to this layer*: when on, glitches, CRT and static distort the layer along with the camera; when off, it's drawn cleanly on top.
 
+## Bouncing logo
+
+The **Bounce** tab adds the idle-DVD-player logo that drifts diagonally and bounces off the edges of the frame.
+
+* **Background:** *Over camera* floats the logo across your video; *Dark screen* replaces your video with the classic dark screen. An active scene still wins.
+* **Logo:** the built-in DVD logo, or **Choose Image…** for any logo. Size and speed are adjustable.
+* **Color:** *Rainbow* cycles smoothly through the colour wheel (cycle time adjustable), *New color each bounce* is the original DVD-player behaviour, and *Original colors* leaves a custom logo untouched.
+* **Corner hits:** with *Celebrate* on, a direct corner hit sets off a flash, confetti and a big "CORNER!". The app keeps count. **Hit a Corner Now** lines the logo up to hit a corner about a second later, if you don't want to wait.
+* **Hotkey:** ⌃⌥⌘D toggles the logo. The menu bar has *Bouncing Logo* and *Hit a Corner*.
+
 ## Scenes
 
 Scenes replace the camera picture until you switch back to **Live Camera**:
@@ -82,6 +92,7 @@ Every scene's text is editable in the **Scenes** tab. Scenes cut in instantly (l
 | ⌃⌥⌘O | Off Air scene on/off |
 | ⌃⌥⌘B | Please Stand By scene on/off |
 | ⌃⌥⌘N | Back to live camera |
+| ⌃⌥⌘D | Bouncing logo on/off |
 
 Video delay is not applied to your microphone, so your lips go out of sync with your voice, just as on a real bad connection.
 

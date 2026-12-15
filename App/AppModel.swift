@@ -36,6 +36,9 @@ final class AppModel: ObservableObject {
     @Published var sinkConnected = false
     @Published var cameraDenied = false
     @Published var cameraStalled = false
+    @Published var cornerHits = UserDefaults.standard.integer(forKey: "GlitchCam.cornerHits") {
+        didSet { UserDefaults.standard.set(cornerHits, forKey: "GlitchCam.cornerHits") }
+    }
     @Published var cameras: [AVCaptureDevice] = []
     @Published var frozen = false
     @Published var selectedCameraID: String? = UserDefaults.standard.string(forKey: "GlitchCam.camera") {
@@ -67,6 +70,9 @@ final class AppModel: ObservableObject {
             let renderer = layer.sampleBufferRenderer
             if renderer.status == .failed { renderer.flush() }
             renderer.enqueue(sample)
+        }
+        pipeline.onCornerHit = { [weak self] in
+            Task { @MainActor in self?.cornerHits += 1 }
         }
         pipeline.onCameraStallChange = { [weak self] stalled in
             Task { @MainActor in self?.cameraStalled = stalled }
@@ -115,6 +121,7 @@ final class AppModel: ObservableObject {
         hk.register(keyCode: kVK_ANSI_O) { [weak self] in self?.toggleScene(.offAir) }
         hk.register(keyCode: kVK_ANSI_B) { [weak self] in self?.toggleScene(.standBy) }
         hk.register(keyCode: kVK_ANSI_N) { [weak self] in self?.setScene(.none) }
+        hk.register(keyCode: kVK_ANSI_D) { [weak self] in self?.toggleBounce() }
     }
 
     // MARK: Presets
